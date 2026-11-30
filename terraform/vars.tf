@@ -71,6 +71,12 @@ variable "enable_kubeflow" {
   default = false
 }
 
+variable "enable_airflow" {
+  description = "Whether to deploy Kubeflow for Analytics"
+  type = bool
+  default = false
+}
+
 variable "http_proxy" {
   description = "Value of the http_proxy environment variable"
   type        = string

@@ -113,6 +113,8 @@ module "spark" {
   model_uuid                = juju_model.spark.uuid
   create_model              = false
 
+  spark_risk = "edge"
+
   storage_backend           = var.storage_backend
   
   s3_access_key             = var.storage_backend == "s3" ? var.s3.access_key : null
@@ -127,8 +129,10 @@ module "spark" {
 
   azure_storage_config          = var.storage_backend == "azure_storage" ? {
     container       = module.azure_storage[0].container_name
-    storage_account = module.azure_storage[0].storage_account
+    storage-account = module.azure_storage[0].storage_account
+    resource-group  = module.azure_storage[0].resource_group
     protocol        = "abfss"
+    path            = "spark-events"
   } : {}
 
   service_mesh_mode = "managed"
@@ -176,7 +180,7 @@ locals {
 module "kafka" {
   depends_on = [module.cos, juju_model.kafka]
 
-  source                	  = "git::https://github.com/deusebio/kafka-bundle//terraform?ref=wip-improvements"
+  source                	  = "git::https://github.com/deusebio/kafka-k8s-bundle//terraform?ref=wip-improvements"
 
   model_uuid = juju_model.kafka.uuid
 
@@ -195,6 +199,27 @@ module "kafka" {
   }
 }
 
+resource "juju_application" "producer" {
+  name = "producer"
+
+  model_uuid  = juju_model.kafka.uuid
+
+  charm {
+    name    = "kafka-test-app"
+    channel = "latest/stable"
+    revision = 11
+  }
+
+  units = 1
+
+  config = {
+    num_messages = 80000
+    role = "producer"
+    topic_name = "test-topic"
+  }
+
+}
+
 
 resource "juju_application" "spark_streaming" {
   name = "spark-streaming"
@@ -204,18 +229,18 @@ resource "juju_application" "spark_streaming" {
   charm {
     name    = "spark-test-app"
     channel = "latest/edge"
-    revision = 4
+    # revision = 4
   }
 
   resources = {
-    spark-image = 2
+    spark-image = "ghcr.io/canonical/charmed-spark@sha256:60cf63a8ac9e45c7afd9babe217f3f49ba06907584ebca99e796d53ee12743e5"
   }
 
   config = {
     namespace = juju_model.kafka.name
     flavour = "kafka"
     partitions = 10
-    spark-image = "ghcr.io/canonical/charmed-spark@sha256:243525f4fcc8c63635196a6904bdd457632a12a3ab14bf47a4f860db436b9591"
+    spark-image = "ghcr.io/canonical/charmed-spark@sha256:60cf63a8ac9e45c7afd9babe217f3f49ba06907584ebca99e796d53ee12743e5"
   }
 
   units = 1
@@ -343,3 +368,4 @@ resource "juju_integration" "spark_streaming_metastore" {
 #   }
 # }
 # 
+

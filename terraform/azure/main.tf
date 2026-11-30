@@ -25,5 +25,5 @@ resource "azurerm_storage_blob" "spark-folder" {
   storage_account_name   = azurerm_storage_account.storageaccount.name
   storage_container_name = azurerm_storage_container.storagecontainer.name
   type                   = "Block"
-  source                 = "./example.txt"
+  source                 = "./azure/example.txt"
 }
