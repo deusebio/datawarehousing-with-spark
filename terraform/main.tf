@@ -225,7 +225,7 @@ resource "juju_model" "kubeflow" {
 
 
 module "kubeflow" {
-  source                	  = "git::https://github.com/canonical/charmed-kubeflow-solutions//terraform/products/kubeflow?ref=1.11-ubuntu2"
+  source                	  = "git::https://github.com/canonical/charmed-kubeflow-solutions//terraform/products/kubeflow?ref=7561a5dda9319b716c52de637df7498353f74c96"
 
   release            = "1.11"
   risk               = "stable"
