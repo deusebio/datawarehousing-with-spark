@@ -72,9 +72,16 @@ variable "enable_kubeflow" {
 }
 
 variable "enable_airflow" {
-  description = "Whether to deploy Kubeflow for Analytics"
+  description = "Whether to deploy the Airflow model and applications. Disabling it destroys the model."
   type = bool
   default = false
+}
+
+variable "airflow_worker_namespace" {
+  description = "Kubernetes namespace managed by the Airflow module for worker pods."
+  type        = string
+  default     = "airflow-worker-namespace"
+  nullable    = false
 }
 
 variable "http_proxy" {

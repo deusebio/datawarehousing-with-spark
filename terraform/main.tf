@@ -184,6 +184,10 @@ module "kafka" {
 
   model_uuid = juju_model.kafka.uuid
 
+  ui = {
+    units = 0
+  }
+
   connect = {
     units = 0
   }
@@ -206,8 +210,8 @@ resource "juju_application" "producer" {
 
   charm {
     name    = "kafka-test-app"
-    channel = "latest/stable"
-    revision = 11
+    channel = "latest/edge/fix-client-interpreter"
+    base    = "ubuntu@24.04"
   }
 
   units = 1
@@ -217,7 +221,6 @@ resource "juju_application" "producer" {
     role = "producer"
     topic_name = "test-topic"
   }
-
 }
 
 
@@ -228,8 +231,8 @@ resource "juju_application" "spark_streaming" {
 
   charm {
     name    = "spark-test-app"
-    channel = "latest/edge"
-    # revision = 4
+    channel = "latest/edge/fix-client-interpreter"
+    revision = 8
   }
 
   resources = {
@@ -282,6 +285,24 @@ resource "juju_integration" "spark_streaming_metastore" {
   }
 
 }
+
+resource "juju_integration" "spark_streaming_kafka" {
+
+  depends_on = [module.kafka, juju_application.spark_streaming]
+  model_uuid = juju_model.kafka.uuid
+
+  application {
+    name = juju_application.spark_streaming.name
+    endpoint = "kafka"
+  }
+
+  application {
+    name = module.kafka.app_names.broker
+    endpoint = "kafka-client"
+  }
+
+}
+
 # 
 #############################
 # Kubeflow
@@ -369,3 +390,49 @@ resource "juju_integration" "spark_streaming_metastore" {
 # }
 # 
 
+
+resource "juju_model" "airflow" {
+  count = var.enable_airflow ? 1 : 0
+
+  lifecycle {
+    replace_triggered_by = []
+  }
+
+  name = "airflow"
+
+  credential = var.K8S_CREDENTIAL
+
+  cloud {
+    name = var.K8S_CLOUD
+  }
+
+  config = {
+    logging-config              = "<root>=INFO"
+    update-status-hook-interval = "5m"
+    # juju-http-proxy = var.http_proxy
+    # juju-https-proxy = var.https_proxy
+    # juju-no-proxy = var.no_proxy
+  }
+}
+
+
+resource "juju_offer" "airflow_ingress" {
+  count = var.enable_airflow ? 1 : 0
+
+  name             = "airflow-ingress"
+  model_uuid       = juju_model.cos.uuid
+  application_name = module.cos.components.traefik.application.name
+  endpoints        = [module.cos.components.traefik.provides.ingress]
+}
+
+module "airflow" {
+  count = var.enable_airflow ? 1 : 0
+
+  source = "./airflow"
+
+  model_uuid = juju_model.airflow[0].uuid
+
+  worker_namespace      = var.airflow_worker_namespace
+  traefik_ingress_offer = juju_offer.airflow_ingress[0].url
+  spark_service_account = module.spark.offers.integration_hub_service_account.url
+}

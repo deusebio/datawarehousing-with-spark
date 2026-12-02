@@ -10,4 +10,3 @@ The repository contains several docs / how-to deploy the solutions:
 * [Accessing the data](./docs/access_data.md)
 
 The terraform modules can be found under `/terraform`
-
