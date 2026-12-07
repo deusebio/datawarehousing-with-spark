@@ -303,93 +303,82 @@ resource "juju_integration" "spark_streaming_kafka" {
 
 }
 
-# 
-#############################
+ 
+############################
 # Kubeflow
-#############################
+############################
 
-# resource "juju_model" "kubeflow" {
-#   # count = var.enable_kubeflow ? 1 : 0
-# 
-#   lifecycle {
-#     replace_triggered_by = []
-#   }
-# 
-#   depends_on=[juju_model.spark]
-# 
-#   name = "kubeflow"
-# 
-#   credential = var.K8S_CREDENTIAL
-# 
-#   cloud {
-#     name = var.K8S_CLOUD
-#   }
-# 
-#   config = {
-#     logging-config              = "<root>=INFO"
-#     update-status-hook-interval = "5m"
-#     juju-http-proxy = var.http_proxy
-#     juju-https-proxy = var.https_proxy
-#     juju-no-proxy = var.no_proxy
-#   }
-# }
-# 
-# 
-# module "kubeflow" {
-#   source                	  = "git::https://github.com/canonical/charmed-kubeflow-solutions//terraform/products/kubeflow?ref=7561a5dda9319b716c52de637df7498353f74c96"
-# 
-#   release            = "1.11"
-#   risk               = "stable"
-#   create_model       = false
-#   model_uuid         = juju_model.kubeflow.uuid
-#   service_mesh_type  = "ambient"
-#   
-#   enable_kfp         = true
-#   enable_katib       = false
-#   enable_notebooks   = true
-#   enable_tensorboard = false
-#   enable_training_v1 = false
-#   enable_training_v2 = false
-#   enable_mlflow      = false
-#   enable_kserve      = false
-#   enable_feast       = false
-#   enable_spark       = false
-# 
-#   # Observability is always enabled in kubeflow-cos and automatically wired to COS
-#   enable_observability = true
-#   dashboards_offer     = module.cos.offers.grafana_dashboards.url
-#   logging_offer        = module.cos.offers.loki_logging.url
-#   metrics_offer        = module.cos.offers.prometheus_receive_remote_write.url
-# 
-#   external_integrations = {
-#     default = {
-#       profile = "*"
-#       mysql = null
-#       postgresql = null
-#       spark = {
-#         kind = "offer"
-#         url = module.spark.offers.integration_hub_service_account.url
-#         service_account = "spark-user"
-#       }
-#     }
-#   }
-# }
-# 
-# # resource "juju_integration" "kubeflow_integrator_integration_hub" {
-#   count = var.enable_kubeflow ? 1 : 0
-#   model = juju_model.kubeflow[0].name
-# 
-#   application {
-#     name     = module.kubeflow[0].endpoints.kafka_client.app
-#     endpoint = module.kubeflow[0].endpoints.kafka_client.endpoint
-#   }
-# 
-#   application {
-#     offer_url = module.kafka.offers.kafka_client.url
-#   }
-# }
-# 
+resource "juju_model" "kubeflow" {
+  # count = var.enable_kubeflow ? 1 : 0
 
+  lifecycle {
+    replace_triggered_by = []
+  }
+
+  depends_on=[juju_model.spark]
+
+  name = "kubeflow"
+
+  credential = var.K8S_CREDENTIAL
+
+  cloud {
+    name = var.K8S_CLOUD
+  }
+
+  config = {
+    logging-config              = "<root>=INFO"
+    update-status-hook-interval = "5m"
+    juju-http-proxy = var.http_proxy
+    juju-https-proxy = var.https_proxy
+    juju-no-proxy = var.no_proxy
+  }
+}
+
+
+module "kubeflow" {
+  source                	  = "git::https://github.com/canonical/charmed-kubeflow-solutions//terraform/products/kubeflow?ref=wip-refactor-istio"
+
+  release            = "1.11"
+  risk               = "stable"
+  create_model       = false
+  model_uuid         = juju_model.kubeflow.uuid
+  
+  auth_type          = "dex"
+
+  enable_kfp         = true
+  enable_katib       = false
+  enable_notebooks   = true
+  enable_tensorboard = false
+  enable_training_v1 = false
+  enable_training_v2 = false
+  enable_mlflow      = false
+  enable_kserve      = false
+  enable_feast       = false
+  enable_spark       = false
+
+  # Observability is always enabled in kubeflow-cos and automatically wired to COS
+  enable_observability = true
+  dashboards_offer     = module.cos.offers.grafana_dashboards.url
+  logging_offer        = module.cos.offers.loki_logging.url
+  metrics_offer        = module.cos.offers.prometheus_receive_remote_write.url
+
+  external_integrations = {
+    default = {
+      profile = "*"
+      mysql = null
+      postgresql = null
+      spark = {
+        kind = "offer"
+        url = module.spark.offers.integration_hub_service_account.url
+        service_account = "spark-user"
+      }
+    }
+  }
+}
+
+############################
+# Airflow
+############################
 
 resource "juju_model" "airflow" {
   count = var.enable_airflow ? 1 : 0
