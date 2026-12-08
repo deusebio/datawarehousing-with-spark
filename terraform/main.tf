@@ -338,8 +338,8 @@ resource "juju_model" "kubeflow" {
 module "kubeflow" {
   source                	  = "git::https://github.com/canonical/charmed-kubeflow-solutions//terraform/products/kubeflow?ref=wip-refactor-istio"
 
-  release            = "1.11"
-  risk               = "stable"
+  release            = "latest"
+  risk               = "edge"
   create_model       = false
   model_uuid         = juju_model.kubeflow.uuid
   
