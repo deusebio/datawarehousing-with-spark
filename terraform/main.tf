@@ -345,6 +345,20 @@ module "kubeflow" {
   
   auth_type          = "dex"
 
+  dex_auth_config = {
+    static-password = "admin"
+    static-username = "admin"
+  }
+
+  s3_bucket_global = "kfp"
+  s3_access_key_global = var.s3.access_key
+  s3_secret_key_global = var.s3.secret_key
+  s3_endpoint_global = var.s3.endpoint
+
+  mlmd_storage_size = "10GB"
+  mysql_storage_size = "1GB"
+  minio_storage_size = "1GB"
+
   enable_kfp         = true
   enable_katib       = false
   enable_notebooks   = true
