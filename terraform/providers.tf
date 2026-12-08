@@ -5,8 +5,12 @@ terraform {
   required_version = ">=1.7.3"
 
   required_providers {
+    kubernetes = {
+      source  = "hashicorp/kubernetes"
+      version = "~> 3.0"
+    }
     juju = {
-      version = ">= 0.20.0,<1.0.0"
+      version = ">=1.0"
       source  = "juju/juju"
     }
     azapi = {
@@ -29,4 +33,8 @@ provider "juju" {
 
 provider "azurerm" {
   features {}
+}
+
+provider "kubernetes" {
+  config_path = pathexpand("~/.kube/config")
 }

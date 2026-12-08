@@ -176,3 +176,11 @@ After a few minutes, you can also check that data is written into the object sto
 ```
 
 where the table name is the id of the `metastore` <> `spark-streaming` relation.
+
+## History Server Access
+
+Because of the restriction provided by ambient mesh, the following annotation is required on istio services:
+
+```
+kubectl -n spark annotate service istio-ingress-istio  service.beta.kubernetes.io/port_80_health-probe_protocol=tcp  service.beta.kubernetes.io/port_443_health-probe_protocol=tcp  --overwrite
+```
