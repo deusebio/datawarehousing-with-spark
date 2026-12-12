@@ -310,7 +310,7 @@ resource "juju_integration" "spark_streaming_kafka" {
 ############################
 
 resource "juju_model" "kubeflow" {
-  # count = var.enable_kubeflow ? 1 : 0
+  count = var.enable_kubeflow ? 1 : 0
 
   lifecycle {
     replace_triggered_by = []
@@ -337,6 +337,8 @@ resource "juju_model" "kubeflow" {
 
 
 module "kubeflow" {
+  count = var.enable_kubeflow ? 1 : 0
+
   source                	  = "git::https://github.com/canonical/charmed-kubeflow-solutions//terraform/products/kubeflow?ref=wip-refactor-istio"
 
   release            = "latest"
