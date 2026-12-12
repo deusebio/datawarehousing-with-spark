@@ -123,6 +123,7 @@ module "spark" {
     bucket               = var.s3.bucket
     endpoint             = var.s3.endpoint
     region               = var.s3.region
+    path                 = var.s3.path
   } : {}
   
   azure_storage_secret_key      = var.storage_backend == "azure_storage" ? module.azure_storage[0].secret_key : null
