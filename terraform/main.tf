@@ -344,7 +344,7 @@ module "kubeflow" {
   release            = "latest"
   risk               = "edge"
   create_model       = false
-  model_uuid         = juju_model.kubeflow.uuid
+  model_uuid         = juju_model.kubeflow[0].uuid
   
   auth_type          = "dex"
 
